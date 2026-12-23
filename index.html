@@ -31,7 +31,7 @@
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   
   <!-- Babel for JSX Compilation in Browser -->
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@8.1.9/babel.min.js"></script>
   <script>
     Babel.registerPreset("custom-react", {
       presets: [
@@ -43,6 +43,7 @@
   
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+  <script>window.react = window.React; /* lucide-react 가 소문자 전역 이름(react)을 찾으므로 연결 */</script>
   <script src="https://unpkg.com/lucide-react@0.344.0/dist/umd/lucide-react.min.js"></script>
   <!-- Google Fonts (Outfit & Noto Sans KR) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -135,6 +136,65 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen selection:bg-indigo-500 selection:text-white">
   <div id="root"></div>
+
+  <script>
+    // ===== 희망원 입력파일 만들기 도구 (메인 화면 [희망원 보내기·받기] 탭에서 사용) =====
+    // HOPE_FORM_TEMPLATE 은 "교직원 희망원 입력파일/희망원_빈양식.html" 과 같은 내용입니다. 양식을 고치면 함께 바꿔 주세요.
+    window.HopeKit = (function () {
+      var HOPE_FORM_TEMPLATE = "\u003c!DOCTYPE html>\n\u003chtml lang=\"ko\">\n\u003chead>\n\u003cmeta charset=\"UTF-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n\u003ctitle>담임 및 업무분장 희망원 입력\u003c/title>\n\u003cstyle>\n  * { box-sizing: border-box; }\n  body { margin: 0; background: #f1f5f9; color: #1e293b; font-family: 'Malgun Gothic', '맑은 고딕', 'Noto Sans KR', sans-serif; font-size: 14px; }\n  .wrap { max-width: 880px; margin: 24px auto 80px; padding: 0 16px; }\n  .head { background: linear-gradient(120deg, #4f46e5, #0d9488); color: #fff; border-radius: 18px; padding: 22px 26px; box-shadow: 0 10px 30px -12px rgba(79,70,229,.45); }\n  .head h1 { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }\n  .head .sub { margin-top: 6px; font-size: 13px; opacity: .9; }\n  .head .meta { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }\n  .chip { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }\n  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px 22px; margin-top: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }\n  .card h2 { margin: 0 0 14px; font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 8px; }\n  .card h2 .num { background: #eef2ff; color: #4f46e5; width: 24px; height: 24px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }\n  .hint { font-size: 12px; color: #64748b; margin: -6px 0 12px; line-height: 1.6; }\n  .grid { display: grid; gap: 12px; }\n  .g3 { grid-template-columns: repeat(3, 1fr); }\n  .g4 { grid-template-columns: repeat(4, 1fr); }\n  .g5 { grid-template-columns: repeat(5, 1fr); }\n  .g6 { grid-template-columns: repeat(6, 1fr); }\n  label.f { display: block; font-size: 12px; font-weight: 800; color: #475569; margin-bottom: 5px; }\n  label.f .req { color: #e11d48; }\n  input[type=text], input[type=number], input[type=date], select, textarea {\n    width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; font-size: 13px; background: #fff; color: #0f172a;\n  }\n  input:focus, select:focus, textarea:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }\n  select:disabled, input:disabled { background: #f1f5f9; color: #94a3b8; }\n  .radios { display: flex; flex-wrap: wrap; gap: 8px; }\n  .radios label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 12px; cursor: pointer; font-weight: 700; font-size: 13px; background: #fff; }\n  .radios input { accent-color: #4f46e5; }\n  .radios label.on { border-color: #6366f1; background: #eef2ff; color: #3730a3; }\n  .rolecards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }\n  .rolecards label { border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px; cursor: pointer; text-align: center; font-weight: 800; font-size: 13px; background: #fff; }\n  .rolecards label small { display: block; font-weight: 600; font-size: 11px; color: #64748b; margin-top: 3px; }\n  .rolecards input { display: none; }\n  .rolecards label.on { border-color: #6366f1; background: #eef2ff; color: #3730a3; box-shadow: 0 0 0 2px rgba(99,102,241,.2); }\n  .pref label.f { text-align: center; }\n  .pref select { text-align: center; font-weight: 800; }\n  table.hist { width: 100%; border-collapse: collapse; font-size: 13px; }\n  table.hist th, table.hist td { border: 1px solid #e2e8f0; padding: 6px; text-align: center; }\n  table.hist th { background: #f8fafc; font-size: 12px; color: #475569; }\n  table.hist input { padding: 6px 8px; }\n  .ten label.f { text-align: center; }\n  .ten input { text-align: center; font-weight: 800; }\n  .ten .u { display: block; text-align: center; font-size: 11px; color: #94a3b8; margin-top: 3px; }\n  .bar { position: sticky; bottom: 0; margin-top: 18px; background: rgba(255,255,255,.95); backdrop-filter: blur(6px); border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; box-shadow: 0 -8px 24px -14px rgba(0,0,0,.25); }\n  .bar .left { font-size: 12px; color: #64748b; font-weight: 700; }\n  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; font: inherit; font-weight: 800; font-size: 13px; padding: 10px 16px; border-radius: 12px; cursor: pointer; }\n  .btn:hover { background: #f8fafc; }\n  .btn.pri { background: #4f46e5; border-color: #4f46e5; color: #fff; }\n  .btn.pri:hover { background: #4338ca; }\n  .msg { margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; line-height: 1.6; display: none; }\n  .msg.ok { display: block; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }\n  .msg.err { display: block; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; }\n  .notice { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.7; margin-top: 12px; }\n  .hide { display: none !important; }\n  .sign { margin-top: 18px; text-align: center; font-size: 13px; line-height: 2; }\n  @media (max-width: 720px) { .g5, .g6, .rolecards { grid-template-columns: repeat(2, 1fr); } .g3, .g4 { grid-template-columns: 1fr; } }\n  @media print {\n    body { background: #fff; font-size: 12px; }\n    .wrap { margin: 0; max-width: none; }\n    .head { background: none; color: #000; box-shadow: none; border: 2px solid #000; border-radius: 0; padding: 10px 14px; }\n    .chip { background: none; border-color: #000; }\n    .card { box-shadow: none; border-radius: 0; border-color: #000; padding: 10px 14px; margin-top: 8px; break-inside: avoid; }\n    .bar, .msg, .noprint { display: none !important; }\n    input, select, textarea { border-color: #999; }\n  }\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cdiv class=\"wrap\">\n  \u003cdiv class=\"head\">\n    \u003ch1 id=\"ttl\">담임 및 업무분장 희망원\u003c/h1>\n    \u003cdiv class=\"sub\" id=\"subttl\">아래 항목을 입력한 뒤 [제출 파일 저장]을 눌러 저장된 파일을 담당자에게 보내 주세요.\u003c/div>\n    \u003cdiv class=\"meta\" id=\"meta\">\u003c/div>\n  \u003c/div>\n\n  \u003c!-- 1. 기본 정보 -->\n  \u003cdiv class=\"card\">\n    \u003ch2>\u003cspan class=\"num\">1\u003c/span>기본 정보\u003c/h2>\n    \u003cdiv class=\"grid g4\">\n      \u003cdiv>\n        \u003clabel class=\"f\" for=\"name\">성명 \u003cspan class=\"req\">*\u003c/span>\u003c/label>\n        \u003cinput type=\"text\" id=\"name\" placeholder=\"성명 입력\" autocomplete=\"off\">\n      \u003c/div>\n      \u003cdiv>\n        \u003clabel class=\"f\" for=\"birthDate\">생년월일 \u003cspan class=\"req\">*\u003c/span>\u003c/label>\n        \u003cinput type=\"date\" id=\"birthDate\" min=\"1940-01-01\" max=\"2099-12-31\">\n      \u003c/div>\n      \u003cdiv>\n        \u003clabel class=\"f\">성별 \u003cspan class=\"req\">*\u003c/span>\u003c/label>\n        \u003cdiv class=\"radios\" id=\"genderBox\">\n          \u003clabel>\u003cinput type=\"radio\" name=\"gender\" value=\"남\"> 남\u003c/label>\n          \u003clabel>\u003cinput type=\"radio\" name=\"gender\" value=\"여\"> 여\u003c/label>\n        \u003c/div>\n      \u003c/div>\n      \u003cdiv>\n        \u003clabel class=\"f\" for=\"prevGrade\">\u003cspan id=\"prevYearLbl\">전년도\u003c/span> 담임 학년\u003c/label>\n        \u003cselect id=\"prevGrade\">\u003c/select>\n      \u003c/div>\n    \u003c/div>\n  \u003c/div>\n\n  \u003c!-- 2. 직책 희망 -->\n  \u003cdiv class=\"card\">\n    \u003ch2>\u003cspan class=\"num\">2\u003c/span>직책 희망\u003c/h2>\n    \u003cp class=\"hint\">희망하는 직책을 하나 고르세요. 부장 또는 전담을 고르면 아래에서 희망 보직·과목을 선택할 수 있습니다.\u003c/p>\n    \u003cdiv class=\"rolecards\" id=\"roleBox\">\n      \u003clabel>\u003cinput type=\"radio\" name=\"role\" value=\"homeroom\">담임교사\u003csmall>학급 담임\u003c/small>\u003c/label>\n      \u003clabel>\u003cinput type=\"radio\" name=\"role\" value=\"homeroom_head\">부장(담임)교사\u003csmall>부장 + 담임 겸임\u003c/small>\u003c/label>\n      \u003clabel>\u003cinput type=\"radio\" name=\"role\" value=\"head\">부장(전담)교사\u003csmall>부장 + 교과전담\u003c/small>\u003c/label>\n      \u003clabel>\u003cinput type=\"radio\" name=\"role\" value=\"specialty\">전담교사\u003csmall>교과전담\u003c/small>\u003c/label>\n      \u003clabel>\u003cinput type=\"radio\" name=\"role\" value=\"professional\">특수·비교과\u003csmall>보건·영양·상담 등\u003c/small>\u003c/label>\n    \u003c/div>\n    \u003cdiv class=\"grid g3\" style=\"margin-top:14px\">\n      \u003cdiv>\n        \u003clabel class=\"f\" for=\"headPref\">부장 희망 (보직)\u003c/label>\n        \u003cselect id=\"headPref\">\u003c/select>\n      \u003c/div>\n      \u003cdiv>\n        \u003clabel class=\"f\" for=\"specialtyType\" id=\"specLbl\">전담 희망 (교과)\u003c/label>\n        \u003cselect id=\"specialtyType\">\u003c/select>\n      \u003c/div>\n    \u003c/div>\n  \u003c/div>\n\n  \u003c!-- 3. 학년 희망 -->\n  \u003cdiv class=\"card\" id=\"gradeCard\">\n    \u003ch2>\u003cspan class=\"num\">3\u003c/span>학년 희망 (1~5지망)\u003c/h2>\n    \u003cp class=\"hint\">같은 학년을 두 번 고를 수 없습니다. 3지망까지 적지 않으면 인사자문위원회 결정에 따르는 것으로 봅니다.\u003c/p>\n    \u003cdiv class=\"grid g5 pref\" id=\"gradePrefs\">\u003c/div>\n  \u003c/div>\n\n  \u003c!-- 4. 부서 희망 -->\n  \u003cdiv class=\"card\">\n    \u003ch2>\u003cspan class=\"num\">4\u003c/span>부서(업무) 희망 (1~5지망)\u003c/h2>\n    \u003cp class=\"hint\">같은 부서를 두 번 고를 수 없습니다(동일 업무 중복 기재 금지). 3지망까지 적어 주세요.\u003c/p>\n    \u003cdiv class=\"grid g5 pref\" id=\"deptPrefs\">\u003c/div>\n    \u003cdiv style=\"margin-top:12px\">\n      \u003clabel class=\"f\" for=\"dutyWish\">희망 업무명 (선택, 정확한 업무명)\u003c/label>\n      \u003cinput type=\"text\" id=\"dutyWish\" placeholder=\"예) 1희망 학적, 2희망 교과서, 3희망 방송\">\n    \u003c/div>\n  \u003c/div>\n\n  \u003c!-- 5. 경력 사항 -->\n  \u003cdiv class=\"card\">\n    \u003ch2>\u003cspan class=\"num\">5\u003c/span>경력 사항\u003c/h2>\n    \u003cp class=\"hint\">모두 햇수(년)로 적습니다. 전입 교원은 전임 학교 경력을 기준으로 적어 주세요.\u003c/p>\n    \u003cdiv class=\"grid g6 ten\">\n      \u003cdiv>\u003clabel class=\"f\" for=\"tenureSchool\">본교 경력\u003c/label>\u003cinput type=\"number\" min=\"0\" id=\"tenureSchool\">\u003cspan class=\"u\">년\u003c/span>\u003c/div>\n      \u003cdiv>\u003clabel class=\"f\" for=\"tenureHomeroom\">담임 경력\u003c/label>\u003cinput type=\"number\" min=\"0\" id=\"tenureHomeroom\">\u003cspan class=\"u\">년\u003c/span>\u003c/div>\n      \u003cdiv>\u003clabel class=\"f\" for=\"tenureDifficult\">곤란학년 경력\u003c/label>\u003cinput type=\"number\" min=\"0\" id=\"tenureDifficult\">\u003cspan class=\"u\">년\u003c/span>\u003c/div>\n      \u003cdiv>\u003clabel class=\"f\" for=\"tenureHead\">부장 경력\u003c/label>\u003cinput type=\"number\" min=\"0\" id=\"tenureHead\">\u003cspan class=\"u\">년\u003c/span>\u003c/div>\n      \u003cdiv>\u003clabel class=\"f\" for=\"tenureTotal\">총 경력\u003c/label>\u003cinput type=\"number\" min=\"0\" id=\"tenureTotal\">\u003cspan class=\"u\">년\u003c/span>\u003c/div>\n      \u003cdiv>\u003clabel class=\"f\" for=\"tenureEtc\">기타 가점\u003c/label>\u003cinput type=\"number\" min=\"0\" id=\"tenureEtc\">\u003cspan class=\"u\">점\u003c/span>\u003c/div>\n    \u003c/div>\n\n    \u003clabel class=\"f\" style=\"margin-top:16px\">최근 4년 담임·업무 경력 (참고용)\u003c/label>\n    \u003ctable class=\"hist\">\n      \u003cthead>\u003ctr>\u003cth style=\"width:110px\">학년도\u003c/th>\u003cth>담임 학년(전담 교과)\u003c/th>\u003cth>담당 업무명\u003c/th>\u003cth style=\"width:200px\">보직교사 경력\u003c/th>\u003c/tr>\u003c/thead>\n      \u003ctbody id=\"histBody\">\u003c/tbody>\n    \u003c/table>\n  \u003c/div>\n\n  \u003c!-- 6. 기타 -->\n  \u003cdiv class=\"card\">\n    \u003ch2>\u003cspan class=\"num\">6\u003c/span>휴직 예정 및 기타 사항\u003c/h2>\n    \u003cdiv class=\"grid g3\">\n      \u003cdiv>\n        \u003clabel class=\"f\">휴직 예정\u003c/label>\n        \u003cdiv class=\"radios\" id=\"leaveBox\">\n          \u003clabel>\u003cinput type=\"radio\" name=\"leave\" value=\"없음\" checked> 없음\u003c/label>\n          \u003clabel>\u003cinput type=\"radio\" name=\"leave\" value=\"있음\"> 있음\u003c/label>\n        \u003c/div>\n      \u003c/div>\n      \u003cdiv>\u003clabel class=\"f\" for=\"leaveReason\">휴직 사유\u003c/label>\u003cinput type=\"text\" id=\"leaveReason\" placeholder=\"해당자만\">\u003c/div>\n      \u003cdiv>\u003clabel class=\"f\" for=\"leaveDate\">휴직 예정일\u003c/label>\u003cinput type=\"date\" id=\"leaveDate\">\u003c/div>\n    \u003c/div>\n    \u003cdiv style=\"margin-top:12px\">\n      \u003clabel class=\"f\" for=\"note\">기타 사항\u003c/label>\n      \u003ctextarea id=\"note\" rows=\"3\" placeholder=\"담임·교과전담·업무분장 조정 시 참고 사항, 영어 장기심화연수 이수 여부 등\">\u003c/textarea>\n    \u003c/div>\n    \u003cdiv class=\"notice\" id=\"noticeBox\">\n      ※ 3희망까지 미기재 시 인사자문위원회 결정에 따르는 것으로 인정합니다(동일 업무 중복 기재 금지).\u003cbr>\n      ※ 6학년 학급담임은 업무 미배정(학년 고유업무는 학년에서 분장). 단, 본인이 희망하면 업무를 배정합니다.\n    \u003c/div>\n    \u003cdiv class=\"sign\" id=\"signLine\">\u003c/div>\n  \u003c/div>\n\n  \u003cdiv class=\"msg\" id=\"msg\">\u003c/div>\n\n  \u003cdiv class=\"bar\">\n    \u003cdiv class=\"left\" id=\"draftState\">입력 내용은 이 컴퓨터에 임시 저장됩니다.\u003c/div>\n    \u003cdiv style=\"display:flex;gap:8px;flex-wrap:wrap\">\n      \u003clabel class=\"btn noprint\" title=\"이전에 저장한 제출 파일(.json)을 불러와 고칠 수 있습니다\">저장 파일 불러오기\u003cinput type=\"file\" id=\"loadFile\" accept=\".json,application/json\" class=\"hide\">\u003c/label>\n      \u003cbutton class=\"btn\" id=\"printBtn\" type=\"button\">인쇄\u003c/button>\n      \u003cbutton class=\"btn pri\" id=\"saveBtn\" type=\"button\">제출 파일 저장\u003c/button>\n    \u003c/div>\n  \u003c/div>\n\u003c/div>\n\n\u003cscript>\n/* 생성기에서 만든 파일이면 아래 CONFIG 자리에 학교 설정이 들어갑니다. 비어 있으면 기본값으로 동작합니다. */\nvar CONFIG = /*__CONFIG__*/null;\n\n(function () {\n  var DEFAULTS = {\n    schoolName: '○○초등학교',\n    year: 2027,\n    deadline: '',\n    submitTo: '',\n    grades: 6,\n    departments: ['교무기획부', '정보과학기획부', '생활기획부', '연구기획부', '체육기획부', '안전복지기획부', '학년부'],\n    positions: ['교무기획부장', '정보과학기획부장', '생활기획부장', '연구기획부장', '체육기획부장', '안전복지기획부장', '학년부장'],\n    specialtyTypes: ['과학전담', '체육전담', '영어전담', '음악전담'],\n    professionalTypes: ['특수교사', '보건교사', '영양교사', '상담교사', '사서교사'],\n    formNo: '',\n    formId: '',\n    teacherId: '',\n    prefill: {}\n  };\n  var C = {};\n  for (var k in DEFAULTS) C[k] = DEFAULTS[k];\n  if (CONFIG && typeof CONFIG === 'object') for (var k2 in CONFIG) if (CONFIG[k2] !== undefined && CONFIG[k2] !== null) C[k2] = CONFIG[k2];\n  if (!C.formId) C.formId = 'blank-' + C.year;\n  var DRAFT_KEY = 'hope_form_draft::' + C.schoolName + '::' + C.formId;\n  var NONE = '기타/없음';\n\n  var $ = function (id) { return document.getElementById(id); };\n  var esc = function (s) { return String(s == null ? '' : s).replace(/[&\u003c>\"]/g, function (c) { return ({ '&': '&amp;', '\u003c': '&lt;', '>': '&gt;', '\"': '&quot;' })[c]; }); };\n\n  // ----- 머리말 -----\n  document.title = C.year + '학년도 담임 및 업무분장 희망원 - ' + C.schoolName + (C.formNo ? ' (' + C.formNo + '번)' : '');\n  $('ttl').textContent = C.year + '학년도 담임 및 업무분장 희망원';\n  var meta = [C.schoolName];\n  if (C.formNo) meta.push('양식 번호 ' + C.formNo);\n  if (C.deadline) meta.push('제출 기한 ' + C.deadline);\n  if (C.submitTo) meta.push('제출처 ' + C.submitTo);\n  $('meta').innerHTML = meta.map(function (m) { return '\u003cspan class=\"chip\">' + esc(m) + '\u003c/span>'; }).join('');\n  $('prevYearLbl').textContent = (C.year - 1) + '학년도';\n\n  // ----- 선택지 채우기 -----\n  var opts = function (sel, list, first) {\n    var h = first !== undefined ? '\u003coption value=\"\">' + esc(first) + '\u003c/option>' : '';\n    list.forEach(function (o) { var v = typeof o === 'object' ? o.v : o, t = typeof o === 'object' ? o.t : o; h += '\u003coption value=\"' + esc(v) + '\">' + esc(t) + '\u003c/option>'; });\n    sel.innerHTML = h;\n  };\n  var gradeList = []; for (var g = 1; g \u003c= C.grades; g++) gradeList.push({ v: String(g), t: g + '학년' });\n  opts($('prevGrade'), [{ v: '0', t: '담임 아님 / 해당 없음' }].concat(gradeList));\n  opts($('headPref'), C.positions, '부장 희망 없음');\n\n  var gp = '', dp = '';\n  for (var i = 0; i \u003c 5; i++) {\n    gp += '\u003cdiv>\u003clabel class=\"f\">' + (i + 1) + '지망\u003c/label>\u003cselect data-gi=\"' + i + '\">\u003c/select>\u003c/div>';\n    dp += '\u003cdiv>\u003clabel class=\"f\">' + (i + 1) + '지망\u003c/label>\u003cselect data-di=\"' + i + '\">\u003c/select>\u003c/div>';\n  }\n  $('gradePrefs').innerHTML = gp; $('deptPrefs').innerHTML = dp;\n  var gradeSels = [].slice.call(document.querySelectorAll('[data-gi]'));\n  var deptSels = [].slice.call(document.querySelectorAll('[data-di]'));\n  gradeSels.forEach(function (s) { opts(s, gradeList, '선택'); });\n  deptSels.forEach(function (s) { opts(s, C.departments.concat([NONE]), '선택'); });\n\n  var hb = '';\n  for (var y = C.year - 4; y \u003c= C.year - 1; y++) {\n    hb += '\u003ctr data-year=\"' + y + '\">\u003ctd>\u003cb>' + y + '학년도\u003c/b>\u003c/td>\u003ctd>\u003cinput type=\"text\" data-h=\"grade\" placeholder=\"예) 3학년 / 영어전담\">\u003c/td>\u003ctd>\u003cinput type=\"text\" data-h=\"duty\" placeholder=\"예) 학적, 교과서\">\u003c/td>\u003ctd>\u003cinput type=\"text\" data-h=\"head\" placeholder=\"예) 연구부장\">\u003c/td>\u003c/tr>';\n  }\n  $('histBody').innerHTML = hb;\n\n  // ----- 화면 반응 -----\n  var getRadio = function (name) { var r = document.querySelector('input[name=\"' + name + '\"]:checked'); return r ? r.value : ''; };\n  var setRadio = function (name, v) { [].forEach.call(document.querySelectorAll('input[name=\"' + name + '\"]'), function (r) { r.checked = (r.value === v); }); };\n  var paintRadios = function () { [].forEach.call(document.querySelectorAll('.radios label, .rolecards label'), function (l) { var inp = l.querySelector('input'); l.classList.toggle('on', !!(inp && inp.checked)); }); };\n\n  var refreshRole = function () {\n    var role = getRadio('role');\n    var isHead = role === 'head' || role === 'homeroom_head';\n    var spec = $('specialtyType');\n    var curSpec = spec.value;\n    $('headPref').disabled = !isHead;\n    if (!isHead) $('headPref').value = '';\n    if (role === 'professional') {\n      $('specLbl').textContent = '특수·비교과 구분';\n      opts(spec, C.professionalTypes);\n      spec.disabled = false;\n      if (C.professionalTypes.indexOf(curSpec) >= 0) spec.value = curSpec;\n    } else {\n      $('specLbl').textContent = '전담 희망 (교과)';\n      opts(spec, C.specialtyTypes, role === 'head' ? '전담 교과 미정' : '선택 없음');\n      spec.disabled = !(role === 'specialty' || role === 'head');\n      if (!spec.disabled && C.specialtyTypes.indexOf(curSpec) >= 0) spec.value = curSpec; else if (spec.disabled) spec.value = '';\n    }\n    $('gradeCard').classList.toggle('hide', role === 'professional');\n    paintRadios();\n  };\n\n  // 같은 학년/부서 중복 선택 막기\n  var dedupe = function (sels, keepDup) {\n    var used = sels.map(function (s) { return s.value; });\n    sels.forEach(function (s, idx) {\n      [].forEach.call(s.options, function (o) {\n        if (!o.value || (keepDup && o.value === keepDup)) { o.disabled = false; return; }\n        o.disabled = used.some(function (u, j) { return j !== idx && u === o.value; });\n      });\n    });\n  };\n  var refreshPrefs = function () { dedupe(gradeSels); dedupe(deptSels, NONE); };\n\n  // ----- 값 모으기 / 채우기 -----\n  var NUMS = ['tenureSchool', 'tenureHomeroom', 'tenureDifficult', 'tenureHead', 'tenureTotal', 'tenureEtc'];\n  var collect = function () {\n    var role = getRadio('role');\n    var hist = [].map.call(document.querySelectorAll('#histBody tr'), function (tr) {\n      return { year: parseInt(tr.getAttribute('data-year'), 10), grade: tr.querySelector('[data-h=grade]').value.trim(), duty: tr.querySelector('[data-h=duty]').value.trim(), head: tr.querySelector('[data-h=head]').value.trim() };\n    });\n    var t = {\n      name: $('name').value.trim(),\n      birthDate: $('birthDate').value,\n      gender: getRadio('gender'),\n      prevGrade: parseInt($('prevGrade').value, 10) || 0,\n      rolePref: role,\n      headPref: $('headPref').disabled ? '' : $('headPref').value,\n      specialtyType: $('specialtyType').disabled ? '' : $('specialtyType').value,\n      gradePrefs: role === 'professional' ? [0, 0, 0, 0, 0] : gradeSels.map(function (s) { return parseInt(s.value, 10) || 0; }),\n      deptPrefs: deptSels.map(function (s) { return s.value; })\n    };\n    NUMS.forEach(function (n) { var v = parseInt($(n).value, 10); t[n] = isNaN(v) || v \u003c 0 ? 0 : v; });\n    return {\n      type: 'teacher-hope-form',\n      version: 1,\n      schoolName: C.schoolName,\n      year: C.year,\n      formNo: C.formNo,\n      formId: C.formId,\n      teacherId: C.teacherId || '',\n      savedAt: new Date().toISOString(),\n      teacher: t,\n      extra: {\n        dutyWish: $('dutyWish').value.trim(),\n        history: hist,\n        leave: { planned: getRadio('leave') === '있음', reason: $('leaveReason').value.trim(), date: $('leaveDate').value },\n        note: $('note').value.trim()\n      }\n    };\n  };\n\n  var fill = function (d) {\n    var t = d.teacher || d || {};\n    var ex = d.extra || {};\n    if (t.name !== undefined) $('name').value = t.name;\n    if (t.birthDate !== undefined) $('birthDate').value = t.birthDate || '';\n    if (t.gender !== undefined) setRadio('gender', t.gender);\n    if (t.prevGrade !== undefined) $('prevGrade').value = String(t.prevGrade || 0);\n    var role = t.rolePref || '';\n    if (!role && t.role) role = (t.role === 'specialty' && C.professionalTypes.indexOf(t.specialtyType) >= 0) ? 'professional' : t.role;\n    if (role) setRadio('role', role);\n    refreshRole();\n    if (t.headPref !== undefined && !$('headPref').disabled) $('headPref').value = t.headPref;\n    if (t.specialtyType !== undefined && !$('specialtyType').disabled) $('specialtyType').value = t.specialtyType;\n    if (t.gradePrefs) gradeSels.forEach(function (s, i) { s.value = t.gradePrefs[i] ? String(t.gradePrefs[i]) : ''; });\n    if (t.deptPrefs) deptSels.forEach(function (s, i) { s.value = t.deptPrefs[i] || ''; });\n    NUMS.forEach(function (n) { if (t[n] !== undefined && t[n] !== '') $(n).value = t[n]; });\n    if (ex.dutyWish !== undefined) $('dutyWish').value = ex.dutyWish;\n    if (ex.history) ex.history.forEach(function (h) {\n      var tr = document.querySelector('#histBody tr[data-year=\"' + h.year + '\"]'); if (!tr) return;\n      tr.querySelector('[data-h=grade]').value = h.grade || ''; tr.querySelector('[data-h=duty]').value = h.duty || ''; tr.querySelector('[data-h=head]').value = h.head || '';\n    });\n    if (ex.leave) { setRadio('leave', ex.leave.planned ? '있음' : '없음'); $('leaveReason').value = ex.leave.reason || ''; $('leaveDate').value = ex.leave.date || ''; }\n    if (ex.note !== undefined) $('note').value = ex.note;\n    refreshPrefs(); paintRadios(); updateSign();\n  };\n\n  var updateSign = function () {\n    $('signLine').innerHTML = '위와 같이 ' + esc(C.year) + '학년도 담임 및 업무분장 희망원을 제출합니다.\u003cbr>성명: \u003cb>' + (esc($('name').value.trim()) || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') + '\u003c/b> &nbsp; &nbsp; ' + esc(C.schoolName) + '장 귀하';\n  };\n\n  // ----- 임시 저장 -----\n  var saveDraft = function () {\n    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(collect())); $('draftState').textContent = '임시 저장됨 ' + new Date().toLocaleTimeString('ko-KR'); } catch (e) { }\n  };\n  var draftTimer = null;\n  var onChange = function () { refreshPrefs(); paintRadios(); updateSign(); clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 400); };\n\n  // ----- 저장(제출 파일 만들기) -----\n  var showMsg = function (html, ok) { var m = $('msg'); m.className = 'msg ' + (ok ? 'ok' : 'err'); m.innerHTML = html; m.scrollIntoView({ behavior: 'smooth', block: 'center' }); };\n  var validate = function (d) {\n    var t = d.teacher, errs = [], warns = [];\n    if (!t.name) errs.push('성명을 입력해 주세요.');\n    if (!t.birthDate) errs.push('생년월일을 연도 4자리까지 바르게 입력해 주세요.');\n    else if (!$('birthDate').validity.valid || new Date(t.birthDate) > new Date()) errs.push('생년월일의 연도를 확인해 주세요.');\n    if (!t.gender) errs.push('성별을 선택해 주세요.');\n    if (!t.rolePref) errs.push('직책 희망을 선택해 주세요.');\n    if (t.rolePref !== 'professional' && t.gradePrefs.filter(function (v) { return v; }).length \u003c 3) warns.push('학년 희망이 3지망까지 채워지지 않았습니다.');\n    if (t.deptPrefs.filter(function (v) { return v; }).length \u003c 3) warns.push('부서 희망이 3지망까지 채워지지 않았습니다.');\n    if ((t.rolePref === 'head' || t.rolePref === 'homeroom_head') && !t.headPref) warns.push('부장 희망 보직을 고르지 않았습니다.');\n    return { errs: errs, warns: warns };\n  };\n  var safe = function (s) { return String(s).replace(/[\\\\/:*?\"\u003c>|\\s]+/g, '_'); };\n  $('saveBtn').addEventListener('click', function () {\n    var d = collect();\n    var v = validate(d);\n    if (v.errs.length) { showMsg('입력을 확인해 주세요.\u003cbr>· ' + v.errs.map(esc).join('\u003cbr>· '), false); return; }\n    if (v.warns.length && !window.confirm(v.warns.join('\\n') + '\\n\\n3지망까지 미기재 시 인사자문위원회 결정에 따르는 것으로 인정됩니다.\\n이대로 저장할까요?')) return;\n    var fname = C.year + '희망원_' + (C.formNo ? C.formNo + '_' : '') + safe(d.teacher.name) + '.json';\n    var blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });\n    var url = URL.createObjectURL(blob);\n    var a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); document.body.removeChild(a);\n    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);\n    saveDraft();\n    showMsg('✔ 제출 파일 \u003cb>' + esc(fname) + '\u003c/b> 이(가) 저장되었습니다. (보통 [다운로드] 폴더)\u003cbr>이 파일을 ' + (C.submitTo ? '\u003cb>' + esc(C.submitTo) + '\u003c/b>에게 ' : '담당자에게 ') + '메신저 등으로 보내 주세요. 고칠 내용이 있으면 이 화면에서 수정 후 다시 저장해 보내면 됩니다.', true);\n  });\n  $('printBtn').addEventListener('click', function () { window.print(); });\n  $('loadFile').addEventListener('change', function (e) {\n    var f = e.target.files && e.target.files[0]; if (!f) return;\n    var r = new FileReader();\n    r.onload = function () {\n      try { var d = JSON.parse(r.result); if (d.type !== 'teacher-hope-form') throw 0; fill(d); saveDraft(); showMsg('저장했던 파일을 불러왔습니다. 고친 뒤 다시 [제출 파일 저장]을 눌러 주세요.', true); }\n      catch (err) { showMsg('희망원 제출 파일(.json)이 아닙니다.', false); }\n    };\n    r.readAsText(f, 'utf-8'); e.target.value = '';\n  });\n\n  document.addEventListener('input', onChange);\n  document.addEventListener('change', function (e) { if (e.target && e.target.name === 'role') refreshRole(); onChange(); });\n\n  // ----- 시작 -----\n  refreshRole();\n  var draft = null;\n  try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { }\n  if (draft && draft.teacher) { fill(draft); $('draftState').textContent = '이전에 입력하던 내용을 불러왔습니다.'; }\n  else if (C.prefill) fill({ teacher: C.prefill });\n  refreshPrefs(); paintRadios(); updateSign();\n})();\n\u003c/script>\n\u003c/body>\n\u003c/html>\n";
+
+      var pad = function (n, w) { var s = String(n); while (s.length < w) s = '0' + s; return s; };
+      var safe = function (s) { return String(s).replace(/[\\/:*?"<>|\s]+/g, '_'); };
+      var buildHtml = function (cfg) {
+        var json = JSON.stringify(cfg).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+        return HOPE_FORM_TEMPLATE.replace('/*__CONFIG__*/null', function () { return json; });
+      };
+      var download = function (blob, name) {
+        var url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      };
+      var guideText = function (c) {
+        return (c.year + '학년도 담임 및 업무분장 희망원 입력 안내 (' + c.schoolName + ')\n\n' +
+          '1. 본인 이름(또는 번호)의 희망원_번호_성명.html 파일을 더블클릭해 크롬 또는 엣지로 엽니다.\n' +
+          '2. 함께 받은 「' + c.year + '학년도 학급담임 배정 현황」과 「업무분장표」를 참고해 성명, 생년월일, 성별, 전년도 담임 학년, 직책·부장·전담 희망, 학년·부서 희망(1~5지망), 경력을 입력합니다.\n' +
+          '3. 아래쪽 [제출 파일 저장]을 누르면 ' + c.year + '희망원_번호_성명.json 파일이 [다운로드] 폴더에 저장됩니다.\n' +
+          '4. 저장된 .json 파일을 ' + (c.submitTo || '담당자') + '에게 메신저로 보내 주세요.' + (c.deadline ? ' (기한: ' + c.deadline + ')' : '') + '\n' +
+          '5. 고칠 내용이 있으면 같은 html 파일을 다시 열어 고친 뒤 다시 저장해 보내면 됩니다.\n').replace(/\n/g, '\r\n');
+      };
+
+      // ----- ZIP (무압축, UTF-8 파일명) -----
+      var CRC = (function () { var t = [], c; for (var n = 0; n < 256; n++) { c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+      var crc32 = function (u8) { var c = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+      var makeZip = function (files) {
+        var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+        var d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+        files.forEach(function (f) {
+          var name = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+          // Info-ZIP 유니코드 경로 확장 필드(0x7075): 한글 파일명이 깨지지 않도록
+          var extra = new Uint8Array(9 + name.length), ev = new DataView(extra.buffer);
+          ev.setUint16(0, 0x7075, true); ev.setUint16(2, 5 + name.length, true); extra[4] = 1; ev.setUint32(5, crc32(name), true); extra.set(name, 9);
+          var lh = new DataView(new ArrayBuffer(30));
+          lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+          lh.setUint16(10, dt, true); lh.setUint16(12, dd, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+          lh.setUint16(26, name.length, true); lh.setUint16(28, extra.length, true);
+          parts.push(lh.buffer, name, extra, data);
+          var ch = new DataView(new ArrayBuffer(46));
+          ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+          ch.setUint16(12, dt, true); ch.setUint16(14, dd, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+          ch.setUint16(28, name.length, true); ch.setUint16(30, extra.length, true); ch.setUint32(42, offset, true);
+          central.push(ch.buffer, name, extra);
+          offset += 30 + name.length + extra.length + data.length;
+        });
+        var csize = central.reduce(function (s, p) { return s + (p.byteLength !== undefined ? p.byteLength : p.length); }, 0);
+        var end = new DataView(new ArrayBuffer(22));
+        end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, csize, true); end.setUint32(16, offset, true);
+        return new Blob(parts.concat(central, [end.buffer]), { type: 'application/zip' });
+      };
+
+      return { pad: pad, safe: safe, buildHtml: buildHtml, download: download, guideText: guideText, makeZip: makeZip };
+    })();
+  </script>
 
   <!-- React code -->
   <script type="text/babel" data-presets="custom-react">
@@ -250,11 +310,8 @@
     ];
 
     // 프로그램 버전 / 최종 업데이트일 — 내용을 고칠 때 이 두 줄만 바꾸면 화면에 반영됩니다
-    const APP_VERSION = '6.1';
-    // 함께 배포하는 업무분장 희망원 한글 서식 — index.html 과 "같은 폴더"에 두세요.
-    // 파일 이름을 바꾸면 이 값도 똑같이 바꿔야 합니다.
-    const HWP_FORM_FILE = '2027학년도 업무분장 희망원(한빛초).hwp';
-    const APP_UPDATED = '2026-09-15';
+    const APP_VERSION = '6.11';
+    const APP_UPDATED = '2026-12-23';
 
     const PROFESSIONAL_TEACHER_TYPES = ['특수교사', '보건교사', '상담교사', '영양교사', '사서교사'];
 
@@ -266,6 +323,9 @@
       if (/^(여|여자|여성|F|FEMALE)$/i.test(raw)) return '여';
       return '';
     };
+
+    // 실제로 배정된 학년부장 직함('1학년부장' 등)인지. 희망만 한 '학년부장'은 제외
+    const isGradeHeadTitle = (v) => /^\d+학년부장$/.test(v || '');
 
     const DEFAULT_WEIGHTS = {
       pref1: 50, 
@@ -393,6 +453,26 @@
       const [notification, setNotification] = useState(null);
       const [assignmentResult, setAssignmentResult] = useState(null);
 
+      // 희망원 보내기·받기 탭
+      const [hopeOpts, setHopeOpts] = useState(() => {
+        const base = { year: 2027, deadline: '', submitTo: '', extra: 0 };
+        try { return { ...base, ...JSON.parse(localStorage.getItem('teacher_matching_hope_opts') || '{}') }; } catch (e) { return base; }
+      });
+      const [hopeExcluded, setHopeExcluded] = useState([]); // 만들기에서 뺀 교직원 id
+      const [hopeGuideOpen, setHopeGuideOpen] = useState(false); // 절차·주의사항 안내 팝업
+      const mergeFileRef = useRef(null);
+      const [mergeGuideOpen, setMergeGuideOpen] = useState(false); // 합치기 전 안내 팝업
+      useEffect(() => {
+        if (!hopeGuideOpen && !mergeGuideOpen) return;
+        const onKey = (e) => { if (e.key === 'Escape') { setHopeGuideOpen(false); setMergeGuideOpen(false); } };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [hopeGuideOpen, mergeGuideOpen]);
+      const [hopeResult, setHopeResult] = useState(null);   // 최근 불러오기 결과
+      useEffect(() => {
+        try { localStorage.setItem('teacher_matching_hope_opts', JSON.stringify(hopeOpts)); } catch (e) {}
+      }, [hopeOpts]);
+
       // 교직원 대장 표: 상단 가로 스크롤바 <-> 표 본체 좌우 위치 동기화
       const tableScrollRef = useRef(null);
       const topScrollRef = useRef(null);
@@ -514,9 +594,11 @@
         }
       }, [departments, newPosDept]);
 
+      const toastTimer = useRef(null);
       const showToast = (message, type = 'info') => {
         setNotification({ message, type });
-        setTimeout(() => {
+        clearTimeout(toastTimer.current); // 앞선 알림의 타이머가 새 알림을 일찍 지우지 않게
+        toastTimer.current = setTimeout(() => {
           setNotification(null);
         }, 4000);
       };
@@ -527,6 +609,15 @@
           return;
         }
         const target = Math.max(0, parseInt(val) || 0);
+        // 줄이면 대장 맨 아래 교직원부터 지워지므로 실제 이름이 있으면 먼저 확인
+        const removed = teachers.slice(target).filter(t => !/^임시교사\d+$/.test(String(t.name || '').trim()));
+        if (removed.length > 0) {
+          const names = removed.slice(0, 5).map(t => t.name || '(이름 없음)').join(', ');
+          if (!window.confirm(`전체 교원수를 ${target}명으로 줄이면 대장 아래쪽의 교직원 ${removed.length}명(${names}${removed.length > 5 ? ' 외' : ''})이 삭제됩니다. 계속할까요?`)) {
+            setTotalTeacherCount(teachers.length);
+            return;
+          }
+        }
         setTotalTeacherCount(target);
         setTeachers(prevTeachers => {
           const currentCount = prevTeachers.length;
@@ -594,19 +685,11 @@
         const trimmed = newDeptName.trim();
         if (!trimmed) return;
         
-        let isDuplicate = false;
-        setDepartments(prev => {
-          if (prev.includes(trimmed)) {
-            isDuplicate = true;
-            return prev;
-          }
-          return [...prev, trimmed];
-        });
-        
-        if (isDuplicate) {
+        if (departments.includes(trimmed)) {
           showToast('이미 존재하는 부서명입니다.', 'error');
           return;
         }
+        setDepartments(prev => [...prev, trimmed]);
 
         setDeptCapacities(prev => ({
           ...prev,
@@ -659,22 +742,13 @@
         const trimmed = newPosName.trim();
         if (!trimmed) return;
         
-        let exists = false;
-        setPositions(prev => {
-          if (prev.some(p => p.name === trimmed)) {
-            exists = true;
-            return prev;
-          }
-          const targetDept = newPosDept || departments[0] || '기타/없음';
-          const newId = `p-${Date.now()}`;
-          return [...prev, { id: newId, name: trimmed, dept: targetDept }];
-        });
-        
-        if (exists) {
+        if (positions.some(p => p.name === trimmed)) {
           showToast('이미 존재하는 보직명입니다.', 'error');
           return;
         }
-        
+        const targetDept = newPosDept || departments[0] || '기타/없음';
+        setPositions(prev => [...prev, { id: `p-${Date.now()}`, name: trimmed, dept: targetDept }]);
+
         setNewPosName('');
         showToast(`새 보직 [${trimmed}]이(가) 신설되어 신청 메뉴에 연동되었습니다.`, 'success');
       };
@@ -740,11 +814,8 @@
           const remaining = prev.filter(t => t !== type);
           
           setTeachers(prevTeachers => prevTeachers.map(t => {
-            if (t.role === 'specialty' && t.specialtyType === type) {
-              return {
-                ...t,
-                specialtyType: remaining.length > 0 ? remaining[0] : ''
-              };
+            if (t.specialtyType === type) {
+              return { ...t, specialtyType: '' };
             }
             return t;
           }));
@@ -867,7 +938,7 @@
             while (updatedPrefs.length <= index) {
               updatedPrefs.push('');
             }
-            updatedPrefs[index] = parseInt(value) || value;
+            updatedPrefs[index] = type === 'gradePrefs' ? (parseInt(value) || 0) : value;
             return { ...t, [type]: updatedPrefs };
           }
           return t;
@@ -883,6 +954,7 @@
       };
 
       const resetToSampleData = () => {
+        if (teachers.length > 0 && !window.confirm('지금 대장과 설정이 모두 지워지고 샘플 데이터로 바뀝니다. 계속할까요?')) return;
         setTeachers(INITIAL_TEACHERS);
         setClassCounts({ 1: 6, 2: 6, 3: 6, 4: 6, 5: 7, 6: 7 });
         setDepartments(['교무기획부', '정보과학기획부', '생활기획부', '연구기획부', '체육기획부', '안전복지기획부', '학년부']);
@@ -918,6 +990,7 @@
       };
 
       const clearAllData = () => {
+        if (teachers.length > 0 && !window.confirm('대장과 설정이 모두 지워지며 되돌릴 수 없습니다. 필요하면 먼저 [백업 저장]을 해 주세요. 계속할까요?')) return;
         setTeachers([]);
         setClassCounts({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 });
         setDeptCapacities({});
@@ -1026,6 +1099,7 @@
           }
 
           const name = cols[0];
+          if (!name) continue;
           const roleStr = cols[1] || '담임';
           
           const specKeywords = ['교장', '교감', '특수교사', '보건교사', '영양교사', '상담교사', '사서교사'];
@@ -1042,11 +1116,12 @@
           else if (roleStr.includes('교과') || roleStr.includes('특수') || roleStr.includes('specialty') || roleStr === 'specialty' || roleStr.includes('비담임') || roleStr.includes('전담') || matchedSpec) role = 'specialty';
 
           const extraStr = cols[2] || '';
-          const headPref = role === 'head' ? extraStr : '';
-          let specialtyType = role === 'specialty' ? (extraStr || matchedSpec || '보건교사') : '';
+          const headPref = (role === 'head' || role === 'homeroom_head') ? extraStr : '';
+          let specialtyType = role === 'specialty' ? (extraStr || matchedSpec || '') : '';
           
           let fixedDept = '';
-          if (role === 'specialty' && (matchedSpec || specKeywords.includes(specialtyType))) {
+          // 교장·교감은 부서 없음. 특수·비교과는 희망 부서를 적지 않은 경우에만 부서 없음
+          if (role === 'specialty' && (['교장', '교감'].includes(specialtyType) || (specKeywords.includes(specialtyType) && !cols.slice(8, 13).some(Boolean)))) {
             fixedDept = '기타/없음';
           }
 
@@ -1122,6 +1197,199 @@
         showToast('엑셀 템플릿용 복사용 헤더가 클립보드에 복사되었습니다.', 'success');
       };
 
+      // ----- 희망원 보내기: 현재 대장·설정으로 개인별 입력 파일(HTML) 만들기 -----
+      const isTempTeacher = (t) => !String(t.name || '').trim() || /^임시교사\d+$/.test(String(t.name).trim());
+      // 교장·교감은 희망원을 내지 않으므로 대상에서 제외
+      const hopeRoster = teachers.filter(t => t.specialtyType !== '교장' && t.specialtyType !== '교감');
+      const isHopeReceived = (t) => !!t.hopeSavedAt && String(t.hopeFormId || '').split('-').includes(String(hopeOpts.year));
+      const hopeSelected = hopeRoster.filter(t => !hopeExcluded.includes(t.id));
+      const hopeReceivedCount = hopeRoster.filter(isHopeReceived).length;
+      const hopeExtra = Math.min(100, Math.max(0, parseInt(hopeOpts.extra) || 0));
+      const hopeNoWidth = Math.max(2, String(hopeRoster.length + hopeExtra).length);
+
+      const hopeBaseConfig = () => {
+        const prof = specialtyTypes.filter(v => PROFESSIONAL_TEACHER_TYPES.includes(v));
+        return {
+          schoolName: schoolName.trim() || '○○학교',
+          year: parseInt(hopeOpts.year) || 2027,
+          deadline: hopeOpts.deadline.trim(),
+          submitTo: hopeOpts.submitTo.trim(),
+          grades: schoolType === 'elementary' ? 6 : 3,
+          departments,
+          positions: positions.map(p => p.name).filter(Boolean),
+          specialtyTypes: specialtyTypes.filter(v => !PROFESSIONAL_TEACHER_TYPES.includes(v)),
+          professionalTypes: prof.length ? prof : PROFESSIONAL_TEACHER_TYPES
+        };
+      };
+
+      const buildHopeFile = (t) => {
+        const cfg = hopeBaseConfig();
+        const temp = isTempTeacher(t);
+        cfg.formNo = HopeKit.pad(hopeRoster.findIndex(x => x.id === t.id) + 1, hopeNoWidth);
+        cfg.formId = `${cfg.year}-${t.id}`;
+        cfg.teacherId = t.id;
+        cfg.prefill = temp ? {} : {
+          name: t.name, birthDate: t.birthDate || '', gender: t.gender || '', prevGrade: t.prevGrade || 0,
+          tenureSchool: t.tenureSchool, tenureHomeroom: t.tenureHomeroom, tenureDifficult: t.tenureDifficult,
+          tenureHead: t.tenureHead, tenureTotal: t.tenureTotal, tenureEtc: t.tenureEtc
+        };
+        return { name: `희망원_${cfg.formNo}${temp ? '' : '_' + HopeKit.safe(t.name)}.html`, data: HopeKit.buildHtml(cfg) };
+      };
+
+      const downloadHopeZip = () => {
+        if (!departments.length) { showToast('부서 목록이 비어 있습니다. 설정에서 부서를 먼저 만들어 주세요.', 'error'); return; }
+        const files = hopeSelected.map(buildHopeFile);
+        const cfg = hopeBaseConfig();
+        const stamp = Date.now().toString(36);
+        for (let i = 0; i < hopeExtra; i++) {
+          const no = HopeKit.pad(hopeRoster.length + i + 1, hopeNoWidth);
+          files.push({ name: `희망원_${no}_추가.html`, data: HopeKit.buildHtml({ ...cfg, formNo: no, formId: `${cfg.year}-${stamp}-${no}`, teacherId: '', prefill: {} }) });
+        }
+        if (!files.length) { showToast('희망원을 만들 교직원을 한 명 이상 선택해 주세요.', 'error'); return; }
+        const count = files.length;
+        files.unshift({ name: '00_배포_안내.txt', data: HopeKit.guideText(cfg) });
+        HopeKit.download(HopeKit.makeZip(files), `${cfg.year}희망원_입력파일_${HopeKit.safe(cfg.schoolName)}_${count}명.zip`);
+        showToast(`희망원 입력 파일 ${count}개를 ZIP으로 저장했습니다. 압축을 풀어 각자에게 보내 주세요.`, 'success');
+      };
+
+      const downloadHopeOne = (t) => {
+        const f = buildHopeFile(t);
+        HopeKit.download(new Blob([f.data], { type: 'text/html' }), f.name);
+      };
+
+      const previewHopeForm = () => {
+        const w = window.open('', '_blank');
+        if (!w) { showToast('팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.', 'error'); return; }
+        w.document.open();
+        w.document.write(HopeKit.buildHtml({ ...hopeBaseConfig(), formNo: '미리보기', formId: `preview-${Date.now()}`, prefill: {} }));
+        w.document.close();
+      };
+
+      // 교직원 희망원 입력파일에서 저장한 자료(.json)를 여러 개 한꺼번에 가져와 대장에 반영
+      const hopeFileToTeacher = (d) => {
+        const t = d.teacher || {};
+        const ex = d.extra || {};
+        const rp = t.rolePref || t.role || 'homeroom';
+        const isProf = rp === 'professional';
+        const role = isProf ? 'specialty' : (['homeroom', 'homeroom_head', 'head', 'specialty'].includes(rp) ? rp : 'homeroom');
+        const num = (v) => Math.max(0, parseInt(v) || 0);
+        const gradePrefs = (Array.isArray(t.gradePrefs) ? t.gradePrefs : []).slice(0, 5).map(v => {
+          const n = parseInt(v) || 0;
+          return (n >= 1 && n <= 6) ? n : 0;
+        });
+        while (gradePrefs.length < 5) gradePrefs.push(0);
+        let deptPrefs = (Array.isArray(t.deptPrefs) ? t.deptPrefs : []).slice(0, 5).map(v => (v ? String(v) : ''));
+        while (deptPrefs.length < 5) deptPrefs.push('');
+        let fixedDept = '';
+        if (isProf && deptPrefs.every(v => !v || v === '기타/없음')) {
+          fixedDept = '기타/없음';
+          deptPrefs = Array(5).fill('기타/없음');
+        }
+        const pg = parseInt(t.prevGrade);
+        const noteLines = [];
+        if (ex.dutyWish) noteLines.push(`희망 업무: ${ex.dutyWish}`);
+        (ex.history || []).forEach(h => {
+          if (h && (h.grade || h.duty || h.head)) noteLines.push(`${h.year}학년도: ${[h.grade, h.duty, h.head].filter(Boolean).join(' / ')}`);
+        });
+        if (ex.leave && ex.leave.planned) noteLines.push(`휴직 예정: ${ex.leave.reason || '사유 미기재'}${ex.leave.date ? ` (${ex.leave.date})` : ''}`);
+        if (ex.note) noteLines.push(`기타: ${ex.note}`);
+        return {
+          name: String(t.name || '').trim(),
+          // 생년월일이 없는 예전 양식이면 대장의 값을 지우지 않는다
+          ...(/^\d{4}-\d{2}-\d{2}$/.test(t.birthDate || '') ? { birthDate: t.birthDate } : {}),
+          gender: normalizeGender(t.gender),
+          prevGrade: (pg >= 1 && pg <= 6) ? pg : 0,
+          role,
+          headPref: (role === 'head' || role === 'homeroom_head') ? (t.headPref || '') : '',
+          specialtyType: isProf ? (t.specialtyType || '보건교사') : ((role === 'specialty' || role === 'head') ? (t.specialtyType || '') : ''),
+          fixedDept,
+          gradePrefs: isProf ? [0, 0, 0, 0, 0] : gradePrefs,
+          deptPrefs,
+          tenureSchool: num(t.tenureSchool),
+          tenureHomeroom: num(t.tenureHomeroom),
+          tenureDifficult: num(t.tenureDifficult),
+          tenureHead: num(t.tenureHead),
+          tenureTotal: num(t.tenureTotal),
+          tenureEtc: num(t.tenureEtc),
+          hopeNote: noteLines.join('\n'),
+          hopeFormId: d.formId || '',
+          hopeSavedAt: d.savedAt || ''
+        };
+      };
+
+      const importHopeFiles = (e) => {
+        const files = Array.from((e.target && e.target.files) || []);
+        if (e.target) e.target.value = '';
+        readHopeFiles(files);
+      };
+
+      const readHopeFiles = (files) => {
+        if (!files.length) return;
+        Promise.all(files.map(f => new Promise(resolve => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            try { resolve({ file: f.name, data: JSON.parse(reader.result) }); }
+            catch (err) { resolve({ file: f.name, error: true }); }
+          };
+          reader.onerror = () => resolve({ file: f.name, error: true });
+          reader.readAsText(f, 'utf-8');
+        }))).then(results => {
+          const bad = [];
+          const valid = [];
+          results.forEach(r => {
+            if (r.error || !r.data || r.data.type !== 'teacher-hope-form' || !r.data.teacher || !String(r.data.teacher.name || '').trim()) bad.push(r.file);
+            else valid.push(r.data);
+          });
+          // 같은 사람이 여러 번 보냈으면 나중에 저장한 파일이 이기도록 저장 시각 순으로 처리
+          valid.sort((a, b) => String(a.savedAt || '').localeCompare(String(b.savedAt || '')));
+
+          const next = [...teachers];
+          let added = 0, updated = 0;
+          const unknown = new Set();
+          const items = bad.map(name => ({ status: '읽지 못함', name, note: '희망원 제출 파일(.json)이 아닙니다' }));
+          const posNames = positions.map(p => p.name);
+          valid.forEach(d => {
+            const nt = hopeFileToTeacher(d);
+            const missing = [...nt.deptPrefs.filter(v => v && v !== '기타/없음' && !departments.includes(v))];
+            if (nt.headPref && !posNames.includes(nt.headPref)) missing.push(nt.headPref);
+            if (nt.specialtyType && !specialtyTypes.includes(nt.specialtyType)) missing.push(nt.specialtyType);
+            missing.forEach(v => unknown.add(v));
+            const notes = missing.length ? [`설정에 없는 항목: ${Array.from(new Set(missing)).join(', ')}`] : [];
+
+            const same = next.map((x, i) => (String(x.name || '').trim() === nt.name ? i : -1)).filter(i => i >= 0);
+            // 빈 양식은 여러 사람이 같은 양식 번호를 쓰므로 번호로 찾지 않는다 (서로 덮어쓰기 방지)
+            const sharedForm = !nt.hopeFormId || nt.hopeFormId.split('-').includes('blank');
+            let idx = -1;
+            if (d.teacherId) idx = next.findIndex(x => x.id === d.teacherId);
+            if (idx < 0 && !sharedForm) idx = next.findIndex(x => x.hopeFormId && x.hopeFormId === nt.hopeFormId);
+            if (idx >= 0 && !isTempTeacher(next[idx]) && String(next[idx].name).trim() !== nt.name) {
+              // 다른 사람의 파일에 적어 보낸 경우: 적힌 성명과 같은 사람이 대장에 있으면 그 사람에게 반영
+              if (same.length === 1) { notes.push(`${next[idx].name} 선생님 파일에 적어 보냄`); idx = same[0]; }
+              else notes.push(`대장의 이름이 ${next[idx].name}에서 바뀜, 확인 필요`);
+            }
+            if (idx < 0 && same.length === 1) idx = same[0];
+            if (idx < 0 && same.length > 1) notes.push('같은 이름이 여러 명이라 새로 추가함, 확인 필요');
+            if (idx >= 0) {
+              next[idx] = { ...next[idx], ...nt, id: next[idx].id };
+              updated++;
+            } else {
+              next.push({ ...nt, id: `t-${Date.now()}-${Math.random().toString(36).substr(2, 5)}` });
+              added++;
+            }
+            items.push({ status: idx >= 0 ? '갱신' : '추가', name: nt.name, note: notes.join(' · ') });
+          });
+
+          setHopeResult({ added, updated, bad: bad.length, items });
+          if (valid.length) setTeachers(next);
+          const parts = [];
+          if (valid.length) parts.push(`희망원 ${valid.length}건 반영 (새로 추가 ${added}명, 기존 갱신 ${updated}명)`);
+          if (bad.length) parts.push(`읽지 못한 파일 ${bad.length}개: ${bad.slice(0, 3).join(', ')}${bad.length > 3 ? ' 외' : ''}`);
+          if (unknown.size) parts.push(`현재 설정에 없는 항목: ${Array.from(unknown).slice(0, 4).join(', ')}${unknown.size > 4 ? ' 외' : ''}`);
+          if (bad.length || unknown.size) console.warn('[희망원 가져오기]', { bad, unknown: Array.from(unknown) });
+          showToast(parts.join(' · ') || '가져올 자료가 없습니다.', valid.length ? ((bad.length || unknown.size) ? 'warning' : 'success') : 'error');
+        });
+      };
+
             // Export settings state to JSON file
       const exportSettings = () => {
         try {
@@ -1153,6 +1421,17 @@
         reader.onload = (event) => {
           try {
             const data = JSON.parse(event.target.result);
+            if (!data || data.type === 'teacher-hope-form') {
+              showToast('교직원 희망원 파일입니다. [희망원 합치기]로 불러와 주세요.', 'error');
+              return;
+            }
+            if (!Array.isArray(data.teachers) || !Array.isArray(data.departments)) {
+              showToast('이 프로그램의 백업 파일이 아닙니다.', 'error');
+              return;
+            }
+            setAssignmentResult(data.assignmentResult || null);
+            setHopeResult(null);
+            if (activeTab === 'results' || activeTab === 'analysis') setActiveTab('settings');
             if (data.schoolName) setSchoolName(data.schoolName);
             if (data.schoolType) setSchoolType(data.schoolType);
             if (data.classCounts) setClassCounts(data.classCounts);
@@ -1164,15 +1443,16 @@
             if (data.difficultGrades) setDifficultGrades(data.difficultGrades);
             if (data.prevDifficultGrades) setPrevDifficultGrades(data.prevDifficultGrades);
             if (data.algorithmOption) setAlgorithmOption(data.algorithmOption);
-            if (data.homeroomCount) setHomeroomCount(data.homeroomCount);
-            if (data.headCount) setHeadCount(data.headCount);
-            if (data.homeroomHeadCount) setHomeroomHeadCount(data.homeroomHeadCount);
-            if (data.gradeHeadCount) setGradeHeadCount(data.gradeHeadCount);
-            if (data.specialtyCount) setSpecialtyCount(data.specialtyCount);
+            if (data.homeroomCount !== undefined) setHomeroomCount(data.homeroomCount);
+            if (data.headCount !== undefined) setHeadCount(data.headCount);
+            if (data.homeroomHeadCount !== undefined) setHomeroomHeadCount(data.homeroomHeadCount);
+            if (data.gradeHeadCount !== undefined) setGradeHeadCount(data.gradeHeadCount);
+            if (data.specialtyCount !== undefined) setSpecialtyCount(data.specialtyCount);
             if (data.specialTeacherCount !== undefined) setSpecialTeacherCount(data.specialTeacherCount);
             if (data.supportTeacherCount !== undefined) setSupportTeacherCount(data.supportTeacherCount);
             if (data.principalCount !== undefined) setPrincipalCount(data.principalCount);
             if (data.vicePrincipalCount !== undefined) setVicePrincipalCount(data.vicePrincipalCount);
+            if (Array.isArray(data.specialtyTypes)) setSpecialtyTypes(data.specialtyTypes);
 
             
             showToast('백업 파일로부터 교무 조직 설정이 완벽히 복원되었습니다.', 'success');
@@ -1181,6 +1461,7 @@
           }
         };
         reader.readAsText(file);
+        e.target.value = ''; // 같은 파일을 다시 고를 수 있게
       };
 
             const computeDepartmentAssignments = (homerooms, teachersList) => {
@@ -1207,9 +1488,13 @@
           originalTeachersMap[t.id] = t;
         });
 
+        // 학년부는 부장이 따로 없고 각 학년 1반 담임(학년부장)이 맡는다
+        const hasGradeDept = !!deptAssignments['학년부'];
         let remainingTeachersForDepts = teachersList.map(t => {
           const isGradeHead = gradeHeadTeacherIds.has(t.id);
           const orig = originalTeachersMap[t.id] || t;
+          // 수동 조율로 다시 계산할 때 예전 학년부장 직함이 남지 않도록 원래 희망 보직을 보관
+          const wishedHeadPref = orig.wishedHeadPref !== undefined ? orig.wishedHeadPref : (orig.headPref || '');
           
           let assignedDept = null;
           let isHead = false;
@@ -1218,7 +1503,7 @@
           } else if (orig.manuallyAssignedDept) {
             assignedDept = orig.manuallyAssignedDept;
             isHead = orig.manuallyAssignedHead || false;
-          } else if (isGradeHead) {
+          } else if (isGradeHead && hasGradeDept) {
             assignedDept = '학년부';
           } else if (orig.fixedDept) {
             assignedDept = orig.fixedDept;
@@ -1226,16 +1511,17 @@
           
           return {
             ...t,
-            headPref: isGradeHead ? teacherIdToGradeHeadTitle[t.id] : orig.headPref,
+            wishedHeadPref,
+            headPref: isGradeHead ? teacherIdToGradeHeadTitle[t.id] : wishedHeadPref,
             assignedDept: assignedDept,
             manuallyAssignedDept: orig.manuallyAssignedDept || null,
             manuallyAssignedHead: orig.manuallyAssignedHead || false,
-            deptPreferenceRank: isGradeHead || orig.fixedDept || orig.manuallyAssignedDept || t.specialtyType === '교장' || t.specialtyType === '교감' ? 0 : -1,
+            deptPreferenceRank: (isGradeHead && hasGradeDept) || orig.fixedDept || orig.manuallyAssignedDept || t.specialtyType === '교장' || t.specialtyType === '교감' ? 0 : -1,
             isHeadPosition: isGradeHead ? true : isHead
           };
         });
 
-        const headTeachers = remainingTeachersForDepts.filter(t => t.role === 'head' || t.role === 'homeroom_head');
+        const headTeachers = remainingTeachersForDepts.filter(t => (t.role === 'head' || t.role === 'homeroom_head') && !gradeHeadTeacherIds.has(t.id));
         const assignedHeads = new Set();
         const manuallyAssignedTeacherIds = new Set();
 
@@ -1246,7 +1532,7 @@
             if (dept === '기타/없음') {
               manuallyAssignedTeacherIds.add(t.id);
             } else if (deptAssignments[dept]) {
-              if (t.manuallyAssignedHead) {
+              if (t.manuallyAssignedHead && dept !== '학년부') {
                 deptAssignments[dept].head = t.id;
                 assignedHeads.add(t.id);
               } else {
@@ -1259,6 +1545,7 @@
 
         // Add Grade Heads to assignedHeads so they cannot be assigned as other department heads
         gradeHeadTeacherIds.forEach(id => {
+          if (!hasGradeDept) return; // 학년부가 없으면 아래에서 희망 부서의 부원으로 배정
           if (!manuallyAssignedTeacherIds.has(id)) {
             assignedHeads.add(id);
             if (deptAssignments['학년부']) {
@@ -1283,7 +1570,7 @@
 
         positions.forEach(pos => {
           const targetDept = pos.dept;
-          if (!targetDept || targetDept === '기타/없음' || !deptAssignments[targetDept]) return;
+          if (!targetDept || targetDept === '기타/없음' || targetDept === '학년부' || !deptAssignments[targetDept]) return;
           if (deptAssignments[targetDept].head) return; // Skip if department head is already manually assigned
 
           const applicants = headTeachers.filter(t => t.headPref === pos.name && !assignedHeads.has(t.id) && !manuallyAssignedTeacherIds.has(t.id));
@@ -1315,7 +1602,7 @@
         const unassignedHeads = headTeachers.filter(h => !assignedHeads.has(h.id) && !manuallyAssignedTeacherIds.has(h.id));
         unassignedHeads.forEach(teacher => {
           for (let prefDept of teacher.deptPrefs) {
-            if (deptAssignments[prefDept] && !deptAssignments[prefDept].head) {
+            if (prefDept !== '학년부' && deptAssignments[prefDept] && !deptAssignments[prefDept].head) {
               deptAssignments[prefDept].head = teacher.id;
               assignedHeads.add(teacher.id);
 
@@ -1334,7 +1621,7 @@
         const remainingUnassignedHeads = headTeachers.filter(h => !assignedHeads.has(h.id) && !manuallyAssignedTeacherIds.has(h.id));
         remainingUnassignedHeads.forEach(teacher => {
           for (let dept of departments) {
-            if (!deptAssignments[dept].head) {
+            if (dept !== '학년부' && !deptAssignments[dept].head) {
               deptAssignments[dept].head = teacher.id;
               assignedHeads.add(teacher.id);
 
@@ -2226,9 +2513,9 @@
           let headName = '';
           let membersStr = '';
           if (dept.name === '학년부') {
-            const gradeHeads = dept.memberTeachers.filter(m => m.headPref && m.headPref.includes('학년부장'));
+            const gradeHeads = dept.memberTeachers.filter(m => isGradeHeadTitle(m.headPref));
             const normalMembers = dept.memberTeachers
-              .filter(m => !m.headPref || !m.headPref.includes('학년부장'))
+              .filter(m => !isGradeHeadTitle(m.headPref))
               .filter(m => m.specialtyType !== '교장' && m.specialtyType !== '교감');
             
             // Sort grade heads by grade
@@ -2282,9 +2569,9 @@
           let headName = '';
           let membersStr = '';
           if (dept.name === '학년부') {
-            const gradeHeads = dept.memberTeachers.filter(m => m.headPref && m.headPref.includes('학년부장'));
+            const gradeHeads = dept.memberTeachers.filter(m => isGradeHeadTitle(m.headPref));
             const normalMembers = dept.memberTeachers
-              .filter(m => !m.headPref || !m.headPref.includes('학년부장'))
+              .filter(m => !isGradeHeadTitle(m.headPref))
               .filter(m => m.specialtyType !== '교장' && m.specialtyType !== '교감');
             
             // Sort grade heads by grade
@@ -2371,7 +2658,7 @@
           
           {/* TOAST SYSTEM */}
           {notification && (
-            <div className="fixed top-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border transition-all duration-300 animate-bounce bg-white/95 backdrop-blur border-slate-100">
+            <div className="pointer-events-none fixed top-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border transition-all duration-300 animate-bounce bg-white/95 backdrop-blur border-slate-100">
               <div className={`p-1.5 rounded-lg ${
                 notification.type === 'success' ? 'bg-emerald-100 text-emerald-700' : 
                 notification.type === 'warning' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'
@@ -2444,16 +2731,6 @@
                   <Trash2 className="w-3.5 h-3.5 text-red-500" />
                   대장 초기화
                 </button>
-
-                <a
-                  href={encodeURI(HWP_FORM_FILE)}
-                  download={HWP_FORM_FILE}
-                  title="교직원 배부용 업무분장 희망원 한글(HWP) 서식을 내려받습니다"
-                  className="px-3.5 py-2 text-xs font-bold bg-violet-50 hover:bg-violet-100/80 border border-violet-200 text-violet-700 rounded-xl transition-all duration-200 flex items-center gap-1.5 active:scale-95 shadow-sm no-underline"
-                >
-                  <Download className="w-3.5 h-3.5 text-violet-500" />
-                  업무분장 희망원 한글서식
-                </a>
               </div>
             </div>
           </header>
@@ -2473,6 +2750,17 @@
                 >
                   <Settings className="w-4 h-4" />
                   설정 및 희망 대장
+                </button>
+                <button
+                  onClick={() => setActiveTab('hope')}
+                  className={`w-full sm:w-auto px-5 py-3 rounded-xl text-xs font-black flex items-center justify-center gap-2.5 tracking-tight transition-all duration-300 ${
+                    activeTab === 'hope' 
+                      ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/10 border border-indigo-500/20' 
+                      : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+                  }`}
+                >
+                  <ArrowLeftRight className="w-4 h-4" />
+                  희망원 보내기·받기
                 </button>
                 <button
                   onClick={() => {
@@ -2605,6 +2893,28 @@
               </div>
             </div>
 
+            {/* 첫 화면 바로가기: 희망원 생성하기 / 합치기 */}
+            {activeTab === 'settings' && (
+              <div className="flex flex-wrap items-center gap-2.5 -my-2">
+                <button
+                  onClick={() => setHopeGuideOpen(true)}
+                  title="교직원에게 보낼 개인별 희망원 파일을 만듭니다"
+                  className="px-4 py-2.5 text-xs font-black bg-orange-600 hover:bg-orange-700 text-white rounded-xl transition flex items-center gap-2 active:scale-95 shadow-sm"
+                >
+                  <Download className="w-4 h-4" />
+                  희망원 생성하기
+                </button>
+                <button
+                  onClick={() => setMergeGuideOpen(true)}
+                  title="돌려받은 파일을 한꺼번에 골라 희망 대장에 반영합니다"
+                  className="px-4 py-2.5 text-xs font-black bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition flex items-center gap-2 active:scale-95 shadow-sm"
+                >
+                  <Upload className="w-4 h-4" />
+                  희망원 합치기
+                </button>
+              </div>
+            )}
+
             {/* TAB 1: Settings */}
             {activeTab === 'settings' && (
               <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
@@ -2717,7 +3027,13 @@
                                 type="number"
                                 min="0"
                                 value={totalTeacherCount}
-                                onChange={(e) => handleTotalTeacherCountChange(e.target.value)}
+                                onChange={(e) => setTotalTeacherCount(e.target.value)}
+                                onBlur={(e) => {
+                                  // 입력을 마친 뒤(Enter 또는 칸 밖 클릭)에만 대장에 반영. 쓰는 도중의 숫자로 명단이 지워지지 않게 함
+                                  if (e.target.value === '') setTotalTeacherCount(teachers.length);
+                                  else if (parseInt(e.target.value) !== teachers.length) handleTotalTeacherCountChange(e.target.value);
+                                }}
+                                onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
                                 onFocus={(e) => e.target.select()}
                                 onClick={(e) => e.target.select()}
                                 className="flex-1 text-center text-sm font-black text-indigo-600 bg-white border border-slate-300 rounded-lg py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
@@ -3562,6 +3878,14 @@
                           <FileSpreadsheet className="w-3.5 h-3.5 text-indigo-600" />
                           엑셀 일괄 추가
                         </button>
+                        <label
+                          className="px-4 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-600 rounded-xl transition flex items-center gap-2 active:scale-95 shadow-sm cursor-pointer whitespace-nowrap"
+                          title="교직원이 희망원 입력파일에서 저장해 보낸 .json 파일을 여러 개 한꺼번에 고르세요. 같은 사람이 있으면 고치고, 없으면 추가합니다."
+                        >
+                          <Upload className="w-3.5 h-3.5" />
+                          희망원 파일 가져오기
+                          <input type="file" accept=".json,application/json" multiple onChange={importHopeFiles} className="hidden" />
+                        </label>
                       </div>
                     </div>
 
@@ -3587,6 +3911,7 @@
                           <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-bold text-[11px]">
                             <th className="sticky top-0 left-0 z-40 bg-slate-100 shadow-[inset_0_-1px_0_0_#e2e8f0] px-2 py-1.5 w-11 min-w-[44px] max-w-[44px] text-center">번호</th>
                             <th className="sticky top-0 left-[44px] z-40 bg-slate-100 shadow-[inset_0_-1px_0_0_#e2e8f0,inset_-1px_0_0_0_#e2e8f0] px-2 py-1.5 w-20 min-w-[80px] max-w-[80px]">성명</th>
+                            <th className="sticky top-0 z-20 bg-slate-100 shadow-[inset_0_-1px_0_0_#e2e8f0] px-2 py-1.5 w-28 text-center">생년월일</th>
                             <th className="sticky top-0 z-20 bg-slate-100 shadow-[inset_0_-1px_0_0_#e2e8f0] px-2 py-1.5 w-12 text-center">성별</th>
                             <th className="sticky top-0 z-20 bg-slate-100 shadow-[inset_0_-1px_0_0_#e2e8f0] px-2 py-1.5 w-[74px] whitespace-nowrap text-center">전년도 학년</th>
                             <th className="sticky top-0 z-20 bg-slate-100 shadow-[inset_0_-1px_0_0_#e2e8f0] px-2 py-1.5 w-24">직책 희망</th>
@@ -3604,13 +3929,24 @@
                               {/* Index */}
                               <td className="sticky left-0 z-10 bg-white px-2 py-1 w-11 min-w-[44px] max-w-[44px] text-center text-slate-400 font-bold">{idx + 1}</td>
                               {/* Name */}
-                              <td className="sticky left-[44px] z-10 bg-white shadow-[inset_-1px_0_0_0_#e2e8f0] px-2 py-1 w-20 min-w-[80px] max-w-[80px] font-bold text-slate-900">
+                              <td title={t.hopeNote ? `[희망원 참고사항]\n${t.hopeNote}` : undefined} className="sticky left-[44px] z-10 bg-white shadow-[inset_-1px_0_0_0_#e2e8f0] px-2 py-1 w-20 min-w-[80px] max-w-[80px] font-bold text-slate-900">
+                                {t.hopeNote && <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400" aria-label="희망원 참고사항 있음"></span>}
                                 <input
                                   type="text"
                                   value={t.name}
                                   onChange={(e) => handleUpdateTeacherField(t.id, 'name', e.target.value)}
                                   onFocus={(e) => e.target.select()}
                                   className="w-full border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none font-bold py-0.5 bg-transparent"
+                                />
+                              </td>
+
+                              {/* 생년월일 */}
+                              <td className="px-2 py-1 text-center">
+                                <input
+                                  type="date"
+                                  value={t.birthDate || ''}
+                                  onChange={(e) => handleUpdateTeacherField(t.id, 'birthDate', e.target.value)}
+                                  className="w-28 border border-slate-200 rounded px-1 py-0.5 bg-white font-semibold text-slate-700 focus:ring-1 focus:ring-indigo-500 focus:outline-none text-[11px]"
                                 />
                               </td>
 
@@ -4130,6 +4466,158 @@
               </div>
             )}
 
+            {/* TAB: 희망원 보내기·받기 */}
+            {activeTab === 'hope' && (
+              <div className="flex flex-col gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                  {/* ① 보내기 */}
+                  <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <h3 className="text-base font-black text-slate-800 mb-2 flex items-center gap-2.5">
+                      <span className="p-1.5 rounded-lg bg-orange-50 text-orange-600"><Download className="w-4 h-4" /></span>
+                      1. 희망원 만들어 보내기
+                    </h3>
+                    <p className="text-xs text-slate-500 font-medium leading-relaxed mb-4">
+                      지금 대장의 명단과 부서·보직·전담 설정으로 개인별 입력 파일을 만듭니다. ZIP을 풀어 각자에게 자기 파일을 메신저로 보내 주세요. <b>「{hopeBaseConfig().year}학년도 학급담임 배정 현황」과 「업무분장표」도 함께</b> 보내야 합니다.
+                    </p>
+                    <div className="grid grid-cols-2 gap-3.5 mb-4">
+                      {[
+                        { key: 'year', label: '희망 학년도', type: 'number' },
+                        { key: 'extra', label: '이름 없는 추가 양식 (전입 예정 등)', type: 'number' },
+                        { key: 'deadline', label: '제출 기한', type: 'text', ph: '예) 12월 30일(수)까지' },
+                        { key: 'submitTo', label: '제출처 (담당자)', type: 'text', ph: '예) 교무부장 김○○' }
+                      ].map(f => (
+                        <label key={f.key} className="block">
+                          <span className="block text-[11px] font-bold text-slate-500 mb-1.5">{f.label}</span>
+                          <input
+                            type={f.type}
+                            min={f.type === 'number' ? 0 : undefined}
+                            value={hopeOpts[f.key]}
+                            placeholder={f.ph}
+                            onChange={(e) => { const v = e.target.value; setHopeOpts(prev => ({ ...prev, [f.key]: v })); }}
+                            className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-bold text-slate-800"
+                          />
+                        </label>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap gap-2.5">
+                      <button
+                        onClick={downloadHopeZip}
+                        className="px-5 py-3 text-sm font-black bg-orange-600 hover:bg-orange-700 text-white rounded-xl transition flex items-center gap-2 active:scale-95 shadow-sm"
+                      >
+                        <Download className="w-4 h-4" />
+                        희망원 생성하기 ({hopeSelected.length + hopeExtra}명)
+                      </button>
+                      <button
+                        onClick={previewHopeForm}
+                        className="px-4 py-3 text-sm font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl transition active:scale-95 shadow-sm"
+                      >
+                        양식 미리보기
+                      </button>
+                      <button
+                        onClick={() => setHopeGuideOpen(true)}
+                        className="px-4 py-3 text-sm font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl transition active:scale-95 shadow-sm"
+                      >
+                        사용 안내
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* ② 받기 */}
+                  <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col">
+                    <h3 className="text-base font-black text-slate-800 mb-2 flex items-center gap-2.5">
+                      <span className="p-1.5 rounded-lg bg-blue-50 text-blue-600"><Upload className="w-4 h-4" /></span>
+                      2. 받은 희망원 합치기
+                    </h3>
+                    <p className="text-xs text-slate-500 font-medium leading-relaxed mb-4">
+                      교직원이 돌려보낸 <b>.json</b> 파일을 여러 개 한꺼번에 고르면 희망 대장에 바로 반영됩니다. 같은 사람이 다시 보내면 가장 나중에 저장한 내용으로 바뀝니다.{' '}
+                      <button onClick={() => setMergeGuideOpen(true)} className="font-bold text-blue-700 hover:underline">합치기 전 안내 보기</button>
+                    </p>
+                    <label
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => { e.preventDefault(); readHopeFiles(Array.from(e.dataTransfer.files || [])); }}
+                      className="flex-1 min-h-[110px] border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 rounded-2xl flex flex-col items-center justify-center gap-2.5 cursor-pointer transition p-4 text-center"
+                    >
+                      <span className="px-5 py-3 text-sm font-black bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition flex items-center gap-2 active:scale-95 shadow-sm">
+                        <Upload className="w-4 h-4" />
+                        희망원 합치기
+                      </span>
+                      <span className="text-[11px] font-medium text-slate-500">눌러서 고르거나, 파일을 여기로 끌어다 놓으세요</span>
+                      <input type="file" accept=".json,application/json" multiple onChange={importHopeFiles} className="hidden" />
+                    </label>
+                    {hopeResult && (
+                      <div className="mt-4 border border-slate-200 rounded-xl overflow-hidden">
+                        <p className="px-3 py-2 text-xs font-black text-slate-700 bg-slate-50 border-b border-slate-200">
+                          방금 불러온 결과: 갱신 {hopeResult.updated}명, 추가 {hopeResult.added}명, 읽지 못함 {hopeResult.bad}개
+                        </p>
+                        <ul className="max-h-44 overflow-y-auto divide-y divide-slate-100">
+                          {hopeResult.items.map((it, i) => (
+                            <li key={i} className="px-3 py-1.5 text-xs flex items-start gap-2">
+                              <span className={`shrink-0 font-bold ${it.status === '읽지 못함' ? 'text-rose-600' : it.status === '추가' ? 'text-indigo-600' : 'text-emerald-700'}`}>{it.status}</span>
+                              <span className="font-bold text-slate-800 break-all">{it.name}</span>
+                              {it.note && <span className="text-amber-700 font-medium">{it.note}</span>}
+                            </li>
+                          ))}
+                        </ul>
+                        {assignmentResult && (hopeResult.updated + hopeResult.added) > 0 && (
+                          <p className="px-3 py-2 text-xs font-bold text-amber-800 bg-amber-50 border-t border-amber-100">
+                            이전 배정 결과가 남아 있습니다. [배정하기]를 다시 눌러야 새 희망이 결과에 반영됩니다.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* 제출 현황 */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <h3 className="text-base font-black text-slate-800 flex items-center gap-2.5">
+                      <span className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600"><Users className="w-4 h-4" /></span>
+                      대상 교직원과 제출 현황
+                      <span className="text-xs font-bold text-slate-500">{hopeRoster.length}명 중 {hopeReceivedCount}명 제출 (교장·교감 제외)</span>
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        ['모두 선택', () => setHopeExcluded([])],
+                        ['미제출자만 선택', () => setHopeExcluded(hopeRoster.filter(isHopeReceived).map(t => t.id))],
+                        ['선택 해제', () => setHopeExcluded(hopeRoster.map(t => t.id))]
+                      ].map(([label, fn]) => (
+                        <button key={label} onClick={fn} className="px-3 py-2 text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl transition active:scale-95">{label}</button>
+                      ))}
+                    </div>
+                  </div>
+                  {hopeRoster.length === 0 ? (
+                    <p className="text-sm text-slate-500 font-medium py-8 text-center">대장에 교직원이 없습니다. [설정 및 희망 대장]에서 명단을 넣거나, 위의 추가 양식 수를 정해 빈 양식으로 만들 수 있습니다.</p>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-2">
+                      {hopeRoster.map((t, i) => (
+                        <div key={t.id} className="flex items-center gap-2.5 border border-slate-200 rounded-xl px-3 py-2">
+                          <label className="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={!hopeExcluded.includes(t.id)}
+                              onChange={() => setHopeExcluded(prev => prev.includes(t.id) ? prev.filter(x => x !== t.id) : [...prev, t.id])}
+                              className="w-4 h-4 accent-indigo-600"
+                            />
+                            <span className="text-xs text-slate-400 font-bold">{HopeKit.pad(i + 1, hopeNoWidth)}</span>
+                            <span className="text-sm font-bold text-slate-800 truncate">{t.name || '(이름 없음)'}</span>
+                          </label>
+                          <span
+                            title={isHopeReceived(t) ? `저장 시각: ${new Date(t.hopeSavedAt).toLocaleString('ko-KR')}` : undefined}
+                            className={`text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${isHopeReceived(t) ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}
+                          >
+                            {isHopeReceived(t) ? '제출' : '미제출'}
+                          </span>
+                          <button onClick={() => downloadHopeOne(t)} title="이 사람의 희망원 파일만 받기" className="text-xs font-bold text-indigo-600 hover:underline whitespace-nowrap">파일 받기</button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* TAB 2: Results */}
             {activeTab === 'results' && assignmentResult && (
               <div className="space-y-6">
@@ -4192,8 +4680,8 @@
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                           {gradeData.classes.map((hr) => {
                             const isAdjusted = hr.manuallyAdjusted;
-                            const hasMatch = hr.teacher && hr.teacher.gradePreference;
-                            const prefIndex = hasMatch ? hr.teacher.gradePreference.indexOf(gradeData.grade.toString()) : -1;
+                            const prefIndex = hr.teacher ? hr.teacher.gradePreferenceRank : -1;
+                            const hasMatch = prefIndex >= 0;
                             
                             return (
                               <div 
@@ -4280,7 +4768,7 @@
                           {dept.name === '학년부' ? (
                             // Render all grade heads in the department
                             (() => {
-                              const gradeHeads = dept.memberTeachers.filter(m => m.headPref && m.headPref.includes('학년부장'));
+                              const gradeHeads = dept.memberTeachers.filter(m => isGradeHeadTitle(m.headPref));
                               // Sort gradeHeads by grade (1 to 6)
                               gradeHeads.sort((a, b) => {
                                 const aGrade = parseInt(a.headPref) || 0;
@@ -4335,7 +4823,7 @@
                           <div className="space-y-1.5">
                             {(() => {
                               const displayMembers = (dept.name === '학년부' 
-                                ? dept.memberTeachers.filter(m => !m.headPref || !m.headPref.includes('학년부장'))
+                                ? dept.memberTeachers.filter(m => !isGradeHeadTitle(m.headPref))
                                 : dept.memberTeachers)
                                 .filter(m => m.specialtyType !== '교장' && m.specialtyType !== '교감');
                               
@@ -4625,7 +5113,7 @@
                       <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-emerald-500 rounded-sm"></span>1지망: {metrics.satisfied1st}명</div>
                       <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-blue-500 rounded-sm"></span>2지망: {metrics.satisfied1to2 - metrics.satisfied1st}명</div>
                       <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-violet-500 rounded-sm"></span>3지망: {metrics.satisfied1to3 - metrics.satisfied1to2}명</div>
-                      <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-amber-500 rounded-sm"></span>임의: {metrics.totalHomeroom - metrics.satisfied1to3}명</div>
+                      <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-amber-500 rounded-sm"></span>4지망 이하·임의: {metrics.totalHomeroom - metrics.satisfied1to3}명</div>
                     </div>
                   </div>
 
@@ -4819,6 +5307,142 @@
             )}
 
           </main>
+
+          {/* 희망원 생성하기·합치기 안내 팝업 */}
+          {hopeGuideOpen && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+              onClick={() => setHopeGuideOpen(false)}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="hope-guide-title"
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col"
+              >
+                <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                  <h3 id="hope-guide-title" className="text-base font-black text-slate-800">희망원 생성하기·합치기 안내</h3>
+                  <button onClick={() => setHopeGuideOpen(false)} aria-label="안내 닫기" className="text-slate-400 hover:text-slate-700 font-black text-sm px-2 py-1">✕</button>
+                </div>
+                <div className="px-6 py-5 overflow-y-auto space-y-5 text-sm text-slate-700 leading-relaxed">
+                  <div>
+                    <p className="font-black text-slate-800 mb-2">사용 절차</p>
+                    <ol className="space-y-2">
+                      {[
+                        ['「1. 기본 사항 및 교원 현황」 먼저 작성 (필수)', '생성하기 전에 반드시 학교명, 학년별 학급 수, 교원 현황을 먼저 작성하고, 희망 대장의 명단이 맞는지 확인합니다.'],
+                        ['희망원 생성하기', '제출 기한과 제출처를 적고 주황색 버튼을 누르면 개인별 파일이 ZIP으로 저장됩니다.'],
+                        ['보내기', <span>ZIP의 압축을 풀어 각자에게 자기 이름의 파일(.html)을 메신저로 보냅니다. 이때 <b className="text-rose-700">「{hopeBaseConfig().year}학년도 학급담임 배정 현황」과 「업무분장표」를 반드시 함께</b> 보내 주세요. 교직원이 이 자료를 보고 희망을 적습니다.</span>],
+                        ['작성과 회수', '교직원은 파일을 열어 입력하고 [제출 파일 저장]을 누른 뒤, 저장된 .json 파일을 담당자에게 보냅니다.'],
+                        ['희망원 합치기', '받은 .json 파일을 한 폴더에 모아 파란색 버튼으로 한꺼번에 고르면 희망 대장에 반영됩니다.'],
+                        ['배정하기', '제출 현황과 결과를 확인한 뒤 [학급 담임 및 업무분장 배정하기]를 누릅니다.']
+                      ].map(([title, desc], i) => (
+                        <li key={title} className="flex gap-3">
+                          <span className={`shrink-0 w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center ${i === 0 ? 'bg-rose-600 text-white' : i === 1 ? 'bg-orange-600 text-white' : i === 4 ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}`}>{i + 1}</span>
+                          <span><b className={i === 0 ? 'text-rose-700' : 'text-slate-900'}>{title}</b><br />{desc}
+                            {i === 0 && (
+                              <span className="block mt-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-[13px]">
+                                <b className="text-slate-900">나머지 메뉴를 작성하지 않으면</b>
+                                <span className="block mt-1"><b>2. 업무 부서 및 보직 관리, 3. 전담교사 관리, 4. 특수·비교과교사 관리</b>: 이미 들어 있는 <b className="text-rose-700">예시 내용 그대로</b> 희망원의 선택 목록이 만들어집니다. 우리 학교와 다르면 먼저 고치세요.</span>
+                                <span className="block mt-1"><b>5. 매칭 가중치 세부 조절</b>: 희망원에는 들어가지 않습니다. 배정할 때 기본값이 쓰이므로 배정하기 전에 확인하면 됩니다.</span>
+                                <span className="block mt-1">[대장 초기화]를 눌렀다면 보직과 전담 목록이 비어 있으니 꼭 작성하세요.</span>
+                              </span>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                    <p className="font-black text-amber-900 mb-2">주의사항</p>
+                    <ul className="list-disc pl-5 space-y-1.5 text-amber-950">
+                      <li>생성한 뒤에 바꾼 부서·보직 이름은 이미 보낸 파일에 반영되지 않습니다. 목록을 먼저 확정하고 생성하세요.</li>
+                      <li>파일마다 받는 사람이 정해져 있습니다. <b>본인 이름의 파일</b>만 보내고, 서로 돌려 쓰지 않게 안내해 주세요.</li>
+                      <li>돌려받을 파일은 .html이 아니라 <b>.json</b> 파일입니다. 교직원은 컴퓨터의 크롬이나 엣지에서 작성해야 합니다.</li>
+                      <li>합치면 대장에 있던 그 사람의 내용이 희망원 내용으로 바뀝니다. 합치기 전에 <b>[백업 저장]</b>을 해 두세요.</li>
+                      <li>명단은 지금 쓰는 컴퓨터의 브라우저에 저장됩니다. 다른 컴퓨터에서 합치려면 [백업 저장] 파일을 먼저 [백업 복원]으로 불러오세요.</li>
+                      <li>희망원과 백업 파일에는 생년월일, 경력 등 <b>개인정보</b>가 들어 있습니다. 단체 대화방에 올리지 말고, 업무가 끝나면 삭제하세요.</li>
+                    </ul>
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2.5 px-6 py-4 border-t border-slate-200">
+                  <button onClick={() => setHopeGuideOpen(false)} className="px-4 py-2.5 text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl transition active:scale-95">닫기</button>
+                  {activeTab !== 'hope' && (
+                    <button autoFocus onClick={() => { setHopeGuideOpen(false); setActiveTab('hope'); }} className="px-4 py-2.5 text-xs font-black bg-orange-600 hover:bg-orange-700 text-white rounded-xl transition active:scale-95 shadow-sm">확인하고 희망원 만들기</button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 희망원 합치기 전 안내 팝업 */}
+          {mergeGuideOpen && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+              onClick={() => setMergeGuideOpen(false)}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="merge-guide-title"
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col"
+              >
+                <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                  <h3 id="merge-guide-title" className="text-base font-black text-slate-800">희망원 합치기 전에 확인하세요</h3>
+                  <button onClick={() => setMergeGuideOpen(false)} aria-label="안내 닫기" className="text-slate-400 hover:text-slate-700 font-black text-sm px-2 py-1">✕</button>
+                </div>
+                <div className="px-6 py-5 overflow-y-auto space-y-5 text-sm text-slate-700 leading-relaxed">
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <p className="flex-1 min-w-[240px] text-amber-950"><b>먼저 백업해 두세요.</b> 합치기는 되돌리는 기능이 없습니다. 백업 파일이 있으면 [백업 복원]으로 돌아갈 수 있습니다.</p>
+                    <button onClick={exportSettings} className="px-4 py-2.5 text-xs font-bold bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl transition active:scale-95 whitespace-nowrap">지금 백업 저장</button>
+                  </div>
+                  {[
+                    ['파일 준비', [
+                      <span>고를 파일은 교직원이 보낸 <b>.json</b> 파일입니다. .html 파일이나 ZIP 파일은 합칠 수 없습니다.</span>,
+                      <span>받은 파일을 한 폴더에 모아 두면 Ctrl+A로 한꺼번에 고를 수 있습니다.</span>,
+                      <span>모두 모일 때까지 기다리지 않아도 됩니다. 받은 것부터 합치고 나머지는 나중에 합쳐도 됩니다.</span>
+                    ]],
+                    ['합치면 이렇게 반영됩니다', [
+                      <span>대장에 있는 사람은 희망원 내용으로 <b>바뀌고</b>, 없는 사람은 <b>새로 추가</b>됩니다. 대장에서 직접 고친 희망 내용도 희망원 내용으로 바뀝니다.</span>,
+                      <span>같은 사람의 파일을 여러 개 함께 고르면 가장 나중에 저장한 것이 반영됩니다. 예전 파일만 따로 다시 합치면 예전 내용으로 돌아가니 주의하세요.</span>,
+                      <span>희망원을 만든 컴퓨터와 브라우저에서 합치세요. 다른 곳이라면 [백업 복원]으로 명단을 먼저 불러오세요.</span>
+                    ]],
+                    ['합친 뒤에 확인하세요', [
+                      <span>결과 목록에서 <b>읽지 못함, 추가, 확인 필요</b> 표시가 있는 사람을 살펴보세요. 이름을 잘못 적었거나 동명이인이면 새 사람으로 추가될 수 있습니다.</span>,
+                      <span>제출 현황에서 미제출자를 확인하세요.</span>,
+                      <span>[학급 담임 및 업무분장 배정하기]를 <b>다시 눌러야</b> 배정 결과에 반영됩니다.</span>
+                    ]]
+                  ].map(([title, items]) => (
+                    <div key={title}>
+                      <p className="font-black text-slate-800 mb-1.5">{title}</p>
+                      <ul className="list-disc pl-5 space-y-1.5">
+                        {items.map((it, i) => <li key={i}>{it}</li>)}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex justify-end gap-2.5 px-6 py-4 border-t border-slate-200">
+                  <button onClick={() => setMergeGuideOpen(false)} className="px-4 py-2.5 text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl transition active:scale-95">닫기</button>
+                  <button
+                    autoFocus
+                    onClick={() => mergeFileRef.current && mergeFileRef.current.click()}
+                    className="px-4 py-2.5 text-xs font-black bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition active:scale-95 shadow-sm"
+                  >
+                    확인하고 파일 고르기
+                  </button>
+                  <input
+                    ref={mergeFileRef}
+                    type="file"
+                    accept=".json,application/json"
+                    multiple
+                    onChange={(e) => { if (e.target.files.length) { setMergeGuideOpen(false); setActiveTab('hope'); } importHopeFiles(e); }}
+                    className="hidden"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* EXCEL IMPORT MODAL */}
           {isImportModalOpen && (
@@ -5219,7 +5843,7 @@
                         <td>
                           {dept.name === '학년부' ? (
                             (() => {
-                              const gradeHeads = dept.memberTeachers.filter(m => m.headPref && m.headPref.includes('학년부장'));
+                              const gradeHeads = dept.memberTeachers.filter(m => isGradeHeadTitle(m.headPref));
                               // Sort by grade
                               gradeHeads.sort((a, b) => (parseInt(a.headPref) || 0) - (parseInt(b.headPref) || 0));
                               if (gradeHeads.length === 0) return <span style={{ color: '#ef4444', fontWeight: 'bold' }}>공석</span>;
@@ -5245,7 +5869,7 @@
                         <td style={{ textAlign: 'left', padding: '6px 10px' }}>
                           {(() => {
                             const displayMembers = (dept.name === '학년부'
-                              ? dept.memberTeachers.filter(m => !m.headPref || !m.headPref.includes('학년부장'))
+                              ? dept.memberTeachers.filter(m => !isGradeHeadTitle(m.headPref))
                               : dept.memberTeachers)
                               .filter(m => m.specialtyType !== '교장' && m.specialtyType !== '교감');
                             
